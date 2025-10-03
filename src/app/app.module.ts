@@ -7,7 +7,7 @@ import { CidadeModule } from 'src/cidade/cidade.module';
 const oracledb = require('oracledb');
 
 oracledb.initOracleClient({
-  libDir: 'D:/cocao/oracle/cliente',
+  libDir: 'C:/oracle/instantclient_23_9',
 });
 
 @Module({
