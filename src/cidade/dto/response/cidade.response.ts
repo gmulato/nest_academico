@@ -1,5 +1,12 @@
+import { Expose } from 'class-transformer';
+
 export class CidadeResponse {
-  idCidade: number = 0;
+  @Expose()
+  idCidade?: number;
+
+  @Expose()
   codCidade: string = '';
+
+  @Expose()
   nomeCidade: string = '';
 }

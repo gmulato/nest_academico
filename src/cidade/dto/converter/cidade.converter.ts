@@ -1,14 +1,13 @@
+import { plainToInstance } from 'class-transformer';
+import { Cidade } from 'src/cidade/entity/cidade.entity';
+import { CidadeRequest } from '../request/cidade.request';
+import { CidadeResponse } from '../response/cidade.response';
 
-import { Cidade } from "src/cidade/entity/cidade.entity";
-import { CidadeRequest } from "../request/cidade.request";
-import { CidadeResponse } from "../response/cidade.response";
-
-export class ConverterCidade{
-
-  static toCidade(cidadeRequest: CidadeRequest){
+export class ConverterCidade {
+  static toCidade(cidadeRequest: CidadeRequest) {
     const cidade = new Cidade();
 
-    if(cidadeRequest.idCidade != null){ //se o id não estiver vazio
+    if (cidadeRequest.idCidade != null) {
       cidade.idCidade = cidadeRequest.idCidade;
     }
     cidade.nomeCidade = cidadeRequest.nomeCidade;
@@ -17,13 +16,15 @@ export class ConverterCidade{
     return cidade;
   }
 
-  static toCidadeResponse(cidade: Cidade){
+  static toCidadeResponse(cidade: Cidade): CidadeResponse {
+    return plainToInstance(CidadeResponse, cidade, {
+      excludeExtraneousValues: true,
+    });
+  }
 
-    const cidadeResponse = new CidadeResponse();
-    cidadeResponse.idCidade = cidade.idCidade ?? 0;
-    cidadeResponse.codCidade = cidade.codCidade;
-    cidadeResponse.nomeCidade = cidade.nomeCidade;
-
-    return cidadeResponse;
+  static toListCidadeResponse(cidades: Cidade[] = []): CidadeResponse[] {
+    return plainToInstance(CidadeResponse, cidades, {
+      excludeExtraneousValues: true,
+    });
   }
 }

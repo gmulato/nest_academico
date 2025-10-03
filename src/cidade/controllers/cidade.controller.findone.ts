@@ -1,15 +1,35 @@
-import { Controller, Get, HttpCode, HttpStatus, Param, ParseIntPipe } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Param,
+  ParseIntPipe,
+  Req,
+} from '@nestjs/common';
+import { Request } from 'express';
+import { ROTA } from '../../commons/constants/url.sistema';
+import { Result } from '../../commons/mensagem/mensagem';
+import { MensagemSistema } from '../../commons/mensagem/mensagem.sistema';
+import { CidadeResponse } from '../dto/response/cidade.response';
 import { CidadeServiceFindOne } from '../service/cidade.service.findone';
-import { ROUTE } from 'src/cummons/constants/url.sistema';
-
-@Controller(ROUTE.CIDADE.BASE)
+@Controller(ROTA.CIDADE.BASE)
 export class CidadeControllerFindOne {
-  constructor(private readonly cidadeServiceFindOne : CidadeServiceFindOne){}
+  constructor(private readonly cidadeServiceFindOne: CidadeServiceFindOne) {}
 
   @HttpCode(HttpStatus.OK)
-  @Get(ROUTE.CIDADE.BY_ID)
-  findOne(@Param('id', ParseIntPipe) id: number) { //ParseIntPipe converte em inteiro
-    const cidade = this.cidadeServiceFindOne.findOne(id);// + converte a string para um number
-    return cidade;
+  @Get(ROTA.CIDADE.BY_ID)
+  async findOne(
+    @Req() req: Request,
+    @Param('id', ParseIntPipe) id: number,
+  ): Promise<Result<CidadeResponse>> {
+    const response = await this.cidadeServiceFindOne.findOne(id);
+    return MensagemSistema.showMensagem(
+      HttpStatus.OK,
+      'Cidade localizada com sucesso!',
+      response,
+      req.path,
+      null,
+    );
   }
 }

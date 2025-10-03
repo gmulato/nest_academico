@@ -1,18 +1,39 @@
-import { Body, Controller, Param, HttpCode, HttpStatus, Put, ParseIntPipe  } from "@nestjs/common";
-import { CidadeRequest } from "../dto/request/cidade.request";
-import { CidadeServiceUpdate } from "../service/cidade.service.update";
-import { ROUTE } from "src/cummons/constants/url.sistema";
+import {
+  Body,
+  Controller,
+  HttpCode,
+  HttpStatus,
+  Param,
+  ParseIntPipe,
+  Put,
+  Req,
+} from '@nestjs/common';
+import { Request } from 'express';
+import { ROTA } from '../../commons/constants/url.sistema';
+import { Result } from '../../commons/mensagem/mensagem';
+import { MensagemSistema } from '../../commons/mensagem/mensagem.sistema';
+import { CidadeRequest } from '../dto/request/cidade.request';
+import { CidadeResponse } from '../dto/response/cidade.response';
+import { CidadeServiceUpdate } from '../service/cidade.service.update';
 
-@Controller(ROUTE.CIDADE.BASE)
-export class CidadeControllerUpdate{
-
-  constructor(private readonly cidadeServiceUpdate: CidadeServiceUpdate){}
+@Controller(ROTA.CIDADE.BASE)
+export class CidadeControllerUpdate {
+  constructor(private readonly cidadeServiceUpdate: CidadeServiceUpdate) {}
 
   @HttpCode(HttpStatus.OK)
-  @Put(ROUTE.CIDADE.UPDATE)
-  update(@Param('id', ParseIntPipe) id: number, @Body() cidadeRequest:CidadeRequest){
-    
-    const response = this.cidadeServiceUpdate.update(id, cidadeRequest);
-    return response;
+  @Put(ROTA.CIDADE.UPDATE)
+  async update(
+    @Req() res: Request,
+    @Param('id', ParseIntPipe) id: number,
+    @Body() cidadeRequest: CidadeRequest,
+  ): Promise<Result<CidadeResponse>> {
+    const response = await this.cidadeServiceUpdate.update(id, cidadeRequest);
+    return MensagemSistema.showMensagem(
+      HttpStatus.OK,
+      'Cidade alterada com sucesso !',
+      response,
+      res.path,
+      null,
+    );
   }
 }
